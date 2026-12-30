@@ -1,5 +1,5 @@
 {
-  "name": "zikir",
+  "name": "zikr",
   "compatibility_date": "2026-08-01",
   // Small Worker that serves ./public and makes link-preview URLs absolute.
   "main": "src/worker.js",

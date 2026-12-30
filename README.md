@@ -16,6 +16,7 @@ Semua fail aplikasi berada dalam `public/`:
 - `index.html`: struktur halaman
 - `styles.css`: reka bentuk (tema Ungu / Zamrud / Emas)
 - `data.js`: teks zikir dan turutan (edit di sini)
+- `articles.js`: artikel (terjemahan Melayu dan teks sumber Arab; tambah artikel baharu di sini)
 - `app.js`: logik pengira, navigasi, statistik, tetapan
 - `sw.js`: service worker (berfungsi tanpa internet)
 - `manifest.webmanifest`, `icons/`: maklumat pemasangan PWA
@@ -41,8 +42,8 @@ npx wrangler dev
 npx wrangler login
 npx wrangler deploy
 ```
-Aplikasi akan tersedia di `https://zikir.<subdomain-anda>.workers.dev`.
-Domain sendiri boleh ditambah di papan pemuka Cloudflare (Workers → zikir → Settings → Domains & Routes).
+Aplikasi akan tersedia di `https://zikr.<subdomain-anda>.workers.dev`.
+Domain sendiri boleh ditambah di papan pemuka Cloudflare (Workers → zikr → Settings → Domains & Routes).
 
 Selepas mengubah sebarang fail, tukar `VERSION` dalam `public/sw.js` (cth. `zikir-v2`)
 supaya pengguna menerima versi terkini, kemudian jalankan `npx wrangler deploy` semula.

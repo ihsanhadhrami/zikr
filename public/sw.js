@@ -1,10 +1,11 @@
-const VERSION = 'zikir-v4';
+const VERSION = 'zikir-v7';
 const SHELL = [
   './',
   'index.html',
   'styles.css',
   'app.js',
   'data.js',
+  'articles.js',
   'manifest.webmanifest',
   'icons/logo-mark.png',
   'icons/favicon-32.png',

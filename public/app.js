@@ -2,6 +2,7 @@
   'use strict';
 
   const SECTIONS = window.ZIKIR_SECTIONS;
+  const ARTICLES = window.ZIKIR_ARTICLES;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -301,6 +302,67 @@
     });
   }
 
+  // ---------- Render: articles ----------
+  let article = null;
+
+  const fmtArticleAr = (t) => fmtArabic(t)
+    .replace(/﴿[^﴾]*﴾/g, (q) => `<span class="quran">${q}</span>`)
+    .replace(/\{ص(\d+)\}/g, (_, n) => `<span class="art-page">ص ${toAr(n)}</span>`)
+    .replace(/\{ح(\d+)\}/g, (_, n) => `<sup>(${toAr(n)})</sup>`);
+
+  function renderBlocks(blocks, fmt) {
+    return blocks.map((b) => {
+      if (b.h) return `<h3>${fmt(b.h)}</h3>`;
+      if (b.h4) return `<h4>${fmt(b.h4)}</h4>`;
+      if (b.ul) return `<ul>${b.ul.map((x) => `<li>${fmt(x)}</li>`).join('')}</ul>`;
+      if (b.lead) return `<p class="art-lead">${fmt(b.lead)}</p>`;
+      if (b.note) return `<p class="art-note">${fmt(b.note)}</p>`;
+      return `<p>${fmt(b.p)}</p>`;
+    }).join('');
+  }
+
+  function renderArticleList() {
+    $('#artList').innerHTML = ARTICLES.map((a, i) => `
+      <button class="panel art-card" type="button" data-i="${i}">
+        <span class="art-card-ar" lang="ar" dir="rtl">${esc(a.arTitle)}</span>
+        <span class="art-card-title">${esc(a.topic.replace(/^Topik:\s*/, '').replace(/\.$/, ''))}</span>
+        <small>Penterjemah: ${esc(a.translator)}</small>
+      </button>`).join('');
+    $$('.art-card').forEach((b) => b.addEventListener('click', () => { article = ARTICLES[+b.dataset.i]; showArticle('ms'); }));
+  }
+
+  function showArticle(lang) {
+    const ar = lang === 'ar';
+    const body = $('#artBody');
+    body.className = ar ? 'art art-ar' : 'art art-ms';
+    body.lang = lang;
+    body.dir = ar ? 'rtl' : 'ltr';
+    body.innerHTML = ar
+      ? `${renderBlocks(article.ar, fmtArticleAr)}
+         <p class="art-source"><b>المصدر:</b> ${esc(article.source.book)}<br><b>تأليف:</b> ${esc(article.source.author)}<br><b>الناشر:</b> ${esc(article.source.publisher)}</p>`
+      : `<h2>${esc(article.topic)}</h2><p class="art-pages">${esc(article.pages)}</p>
+         <p class="art-by">Penterjemah Bahasa Melayu: <b>${esc(article.translator)}</b><br>
+         Penulis asal: <b>${esc(article.author)}</b><br>
+         Sumber: <b lang="ar" dir="rtl">${esc(article.source.book)}</b></p>${renderBlocks(article.ms, esc)}`;
+    $$('.art-langs button').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.lang === lang);
+      b.setAttribute('aria-pressed', b.dataset.lang === lang);
+    });
+    $('#artIndex').hidden = true;
+    $('#artReader').hidden = false;
+    $('#view-articles').scrollTop = 0;
+  }
+
+  function closeArticle() {
+    article = null;
+    $('#artReader').hidden = true;
+    $('#artIndex').hidden = false;
+    $('#view-articles').scrollTop = 0;
+  }
+
+  $('#artBack').addEventListener('click', closeArticle);
+  $$('.art-langs button').forEach((b) => b.addEventListener('click', () => showArticle(b.dataset.lang)));
+
   // ---------- Render: stats ----------
   function renderStats() {
     const today = new Date();
@@ -354,10 +416,12 @@
   $$('#themes button').forEach((b) => b.addEventListener('click', () => { settings.theme = b.dataset.theme; saveSettings(); applySettings(); }));
   $('#resetAll').addEventListener('click', () => {
     if (!confirm('Padam semua update dan statistik? Tindakan ini tidak boleh dibatalkan.')) return;
+    clearTimeout(advanceTimer);
     store.clear();
     stats = { daily: {}, done: {}, total: 0, best: 0 };
     counts = {};
     idx = 0;
+    $('#doneOverlay').hidden = true;
     renderStats();
     renderZikir();
     toast('Semua data telah dipadam');
@@ -368,12 +432,19 @@
   function showView(v) {
     currentView = v;
     $$('.view').forEach((el) => el.classList.toggle('is-active', el.id === 'view-' + v));
-    $$('.tab').forEach((t) => t.classList.toggle('is-active', t.dataset.view === v));
+    $$('.tab').forEach((t) => {
+      t.classList.toggle('is-active', t.dataset.view === v);
+      if (t.dataset.view === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
     if (v === 'list') renderList();
     if (v === 'stats') renderStats();
     updateWakeLock();
   }
-  $$('.tab').forEach((t) => t.addEventListener('click', () => showView(t.dataset.view)));
+  $$('.tab').forEach((t) => t.addEventListener('click', () => {
+    // Tapping the active Artikel tab returns to the article list
+    if (t.dataset.view === 'articles' && currentView === 'articles' && article) closeArticle();
+    showView(t.dataset.view);
+  }));
 
   // ---------- Events ----------
   // Header logo: refresh the page, checking for a newer app version first
@@ -407,7 +478,11 @@
 
   document.addEventListener('keydown', (e) => {
     if (currentView !== 'zikir' || e.target.closest('input')) return;
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(); }
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.target.closest('button')) return; // let the focused button do its own job
+      e.preventDefault();
+      tap();
+    }
     else if (e.key === 'ArrowRight') go(idx + 1);
     else if (e.key === 'ArrowLeft') go(idx - 1);
   });
@@ -426,8 +501,15 @@
       }
     } catch { /* not permitted */ }
   }
+  let lastPeriod = timeMode();
   document.addEventListener('visibilitychange', () => {
     updateWakeLock();
+    // Morning/evening changed while in the background. Only on a real change,
+    // so a manual Pagi/Petang choice survives switching apps.
+    if (document.visibilityState === 'visible' && timeMode() !== lastPeriod) {
+      lastPeriod = timeMode();
+      if (settings.auto) setMode(lastPeriod);
+    }
     // New day while the app was in the background → fresh session
     if (document.visibilityState === 'visible') {
       const s = store.get('zk.sess.' + mode, null);
@@ -456,6 +538,7 @@
 
   // ---------- Boot ----------
   applySettings();
+  renderArticleList();
   buildList();
   loadSession();
   renderZikir();
