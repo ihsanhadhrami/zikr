@@ -42,8 +42,8 @@ npx wrangler dev
 npx wrangler login
 npx wrangler deploy
 ```
-Aplikasi akan tersedia di `https://zikir.<subdomain-anda>.workers.dev`.
-Domain sendiri boleh ditambah di papan pemuka Cloudflare (Workers → zikir → Settings → Domains & Routes).
+Aplikasi akan tersedia di `https://zikr.<subdomain-anda>.workers.dev`.
+Domain sendiri boleh ditambah di papan pemuka Cloudflare (Workers → zikr → Settings → Domains & Routes).
 
 Selepas mengubah sebarang fail, tukar `VERSION` dalam `public/sw.js` (cth. `zikir-v2`)
 supaya pengguna menerima versi terkini, kemudian jalankan `npx wrangler deploy` semula.
