@@ -2,6 +2,7 @@
   'use strict';
 
   const SECTIONS = window.ZIKIR_SECTIONS;
+  const ARTICLES = window.ZIKIR_ARTICLES;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -301,6 +302,64 @@
     });
   }
 
+  // ---------- Render: articles ----------
+  let article = null;
+
+  const fmtArticleAr = (t) => fmtArabic(t)
+    .replace(/﴿[^﴾]*﴾/g, (q) => `<span class="quran">${q}</span>`)
+    .replace(/\{ص(\d+)\}/g, (_, n) => `<span class="art-page">ص ${toAr(n)}</span>`)
+    .replace(/\{ح(\d+)\}/g, (_, n) => `<sup>(${toAr(n)})</sup>`);
+
+  function renderBlocks(blocks, fmt) {
+    return blocks.map((b) => {
+      if (b.h) return `<h3>${fmt(b.h)}</h3>`;
+      if (b.h4) return `<h4>${fmt(b.h4)}</h4>`;
+      if (b.ul) return `<ul>${b.ul.map((x) => `<li>${fmt(x)}</li>`).join('')}</ul>`;
+      if (b.lead) return `<p class="art-lead">${fmt(b.lead)}</p>`;
+      if (b.note) return `<p class="art-note">${fmt(b.note)}</p>`;
+      return `<p>${fmt(b.p)}</p>`;
+    }).join('');
+  }
+
+  function renderArticleList() {
+    $('#artList').innerHTML = ARTICLES.map((a, i) => `
+      <button class="panel art-card" type="button" data-i="${i}">
+        <span class="art-card-ar" lang="ar" dir="rtl">${esc(a.arTitle)}</span>
+        <span class="art-card-title">${esc(a.topic.replace(/^Topik:\s*/, '').replace(/\.$/, ''))}</span>
+        <small>Penterjemah: ${esc(a.translator)}</small>
+      </button>`).join('');
+    $$('.art-card').forEach((b) => b.addEventListener('click', () => { article = ARTICLES[+b.dataset.i]; showArticle('ms'); }));
+  }
+
+  function showArticle(lang) {
+    const ar = lang === 'ar';
+    const body = $('#artBody');
+    body.className = ar ? 'art art-ar' : 'art art-ms';
+    body.lang = lang;
+    body.dir = ar ? 'rtl' : 'ltr';
+    body.innerHTML = ar
+      ? renderBlocks(article.ar, fmtArticleAr)
+      : `<h2>${esc(article.topic)}</h2><p class="art-pages">${esc(article.pages)}</p>
+         <p class="art-by">Penterjemah Bahasa Melayu: <b>${esc(article.translator)}</b></p>${renderBlocks(article.ms, esc)}`;
+    $$('.art-langs button').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.lang === lang);
+      b.setAttribute('aria-pressed', b.dataset.lang === lang);
+    });
+    $('#artIndex').hidden = true;
+    $('#artReader').hidden = false;
+    $('#view-articles').scrollTop = 0;
+  }
+
+  function closeArticle() {
+    article = null;
+    $('#artReader').hidden = true;
+    $('#artIndex').hidden = false;
+    $('#view-articles').scrollTop = 0;
+  }
+
+  $('#artBack').addEventListener('click', closeArticle);
+  $$('.art-langs button').forEach((b) => b.addEventListener('click', () => showArticle(b.dataset.lang)));
+
   // ---------- Render: stats ----------
   function renderStats() {
     const today = new Date();
@@ -373,7 +432,11 @@
     if (v === 'stats') renderStats();
     updateWakeLock();
   }
-  $$('.tab').forEach((t) => t.addEventListener('click', () => showView(t.dataset.view)));
+  $$('.tab').forEach((t) => t.addEventListener('click', () => {
+    // Tapping the active Artikel tab returns to the article list
+    if (t.dataset.view === 'articles' && currentView === 'articles' && article) closeArticle();
+    showView(t.dataset.view);
+  }));
 
   // ---------- Events ----------
   // Header logo: refresh the page, checking for a newer app version first
@@ -456,6 +519,7 @@
 
   // ---------- Boot ----------
   applySettings();
+  renderArticleList();
   buildList();
   loadSession();
   renderZikir();

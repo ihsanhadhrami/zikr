@@ -156,6 +156,29 @@
         <div id="listBody"></div>
       </section>
 
+      <!-- ARTIKEL -->
+      <section class="view" id="view-articles" aria-label="Artikel">
+        <div id="artIndex">
+          <div class="page-head">
+            <h2>Artikel</h2>
+            <p>Klik untuk membaca</p>
+          </div>
+          <div id="artList"></div>
+        </div>
+        <div id="artReader" hidden>
+          <div class="art-bar">
+            <button class="art-back" id="artBack" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Artikel
+            </button>
+            <div class="art-langs" role="group" aria-label="Bahasa">
+              <button type="button" data-lang="ms">Terjemahan</button>
+              <button type="button" data-lang="ar">Teks sumber</button>
+            </div>
+          </div>
+          <article id="artBody"></article>
+        </div>
+      </section>
+
       <!-- STATISTIK -->
       <section class="view" id="view-stats" aria-label="Statistik">
         <div class="page-head">
@@ -247,6 +270,10 @@
         <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>
         <span>Senarai</span>
       </button>
+      <button class="tab" data-view="articles" aria-label="Artikel">
+        <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14"/></svg>
+        <span>Artikel</span>
+      </button>
       <button class="tab" data-view="stats">
         <svg viewBox="0 0 24 24"><path d="M6 20V11M12 20V5M18 20v-6"/></svg>
         <span>Statistik</span>
@@ -271,6 +298,7 @@
   </svg>
 
   <script src="data.js"></script>
+  <script src="articles.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -18,6 +18,8 @@
   --radius: 24px;
   --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-ar: 'Amiri', 'Traditional Arabic', 'Noto Naskh Arabic', serif;
+  /* Amiri's own Latin letters, drawn to match its Arabic */
+  --font-ms: 'Amiri', 'Traditional Arabic', Georgia, serif;
   --ar-size: 26px;
   color-scheme: dark;
 }
@@ -245,6 +247,49 @@ main { position: relative; min-height: 0; }
 .li-ar { display: block; font-family: var(--font-ar); font-size: 17px; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: right; }
 .li-sub { display: block; font-size: 11.5px; color: var(--muted); }
 .li-count { font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+
+/* Articles */
+body:has(#view-articles.is-active) :is(.halo, .moon) { visibility: hidden; } /* keep long text clear of ornaments */
+.art-card { display: block; width: 100%; text-align: left; font-family: var(--font-ms); }
+.art-card:active { background: var(--surface-2); }
+.art-card-ar { display: block; font-size: 21px; line-height: 1.8; color: var(--accent-2); text-align: right; }
+.art-card-title { display: block; margin: 6px 0; font-size: 20px; font-weight: 700; line-height: 1.4; }
+.art-card small { font-size: 15.5px; color: var(--muted); }
+
+.art-bar { position: sticky; top: -4px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: -4px -16px 8px; padding: 10px 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.art-back { display: flex; align-items: center; gap: 4px; min-height: 40px; padding-right: 8px; font-size: 14px; font-weight: 700; color: var(--accent-2); }
+.art-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.art-langs { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+.art-langs button { min-height: 34px; padding: 0 clamp(8px, 3vw, 13px); white-space: nowrap; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.art-langs button.is-active { background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: #fff; }
+
+.art { padding: 0 4px 24px; overflow-wrap: break-word; -webkit-user-select: text; user-select: text; }
+.art h2, .art h3, .art h4 { font-weight: 700; text-wrap: balance; }
+.art h3 { color: var(--accent-2); }
+.art .art-note { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border-2); color: var(--muted); }
+
+.art-ms { font-family: var(--font-ms); font-size: 19px; line-height: 1.65; }
+.art-ms h2 { margin: 6px 0 4px; font-size: 27px; line-height: 1.35; }
+.art-ms h3 { margin: 28px 0 8px; font-size: 22px; line-height: 1.4; }
+.art-ms h4 { margin: 20px 0 6px; font-size: 20px; line-height: 1.4; }
+.art-ms p { margin: 0 0 12px; }
+.art-ms .art-pages { margin: 0; color: var(--muted); }
+.art-ms .art-by { margin: 0 0 18px; color: var(--muted); }
+.art-ms .art-by b { color: var(--text); }
+.art-ms .art-lead { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+.art-ms ul { margin: 0 0 12px; padding-left: 20px; }
+.art-ms li { margin-bottom: 8px; }
+.art-ms li::marker { color: var(--accent-2); }
+
+.art-ar { font-family: var(--font-ar); font-size: calc(var(--ar-size) * .88); line-height: 2.05; }
+.art-ar h3 { margin: 24px 0 6px; font-size: 1.1em; line-height: 1.8; }
+.art-ar h3:first-child { margin-top: 4px; font-size: 1.25em; text-align: center; }
+.art-ar p { margin: 0 0 14px; }
+.art-ar .art-note { font-size: .8em; }
+.art-ar sup { font-size: .65em; line-height: 1; }
+.quran { color: var(--accent-2); }
+.art-page { display: inline-block; padding: 0 8px; margin-left: 4px; font-size: .58em; line-height: 1.8; vertical-align: .2em; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 
 /* Stats */
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
