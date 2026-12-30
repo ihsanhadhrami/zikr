@@ -413,10 +413,12 @@
   $$('#themes button').forEach((b) => b.addEventListener('click', () => { settings.theme = b.dataset.theme; saveSettings(); applySettings(); }));
   $('#resetAll').addEventListener('click', () => {
     if (!confirm('Padam semua update dan statistik? Tindakan ini tidak boleh dibatalkan.')) return;
+    clearTimeout(advanceTimer);
     store.clear();
     stats = { daily: {}, done: {}, total: 0, best: 0 };
     counts = {};
     idx = 0;
+    $('#doneOverlay').hidden = true;
     renderStats();
     renderZikir();
     toast('Semua data telah dipadam');
@@ -427,7 +429,10 @@
   function showView(v) {
     currentView = v;
     $$('.view').forEach((el) => el.classList.toggle('is-active', el.id === 'view-' + v));
-    $$('.tab').forEach((t) => t.classList.toggle('is-active', t.dataset.view === v));
+    $$('.tab').forEach((t) => {
+      t.classList.toggle('is-active', t.dataset.view === v);
+      if (t.dataset.view === v) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
     if (v === 'list') renderList();
     if (v === 'stats') renderStats();
     updateWakeLock();
@@ -470,7 +475,11 @@
 
   document.addEventListener('keydown', (e) => {
     if (currentView !== 'zikir' || e.target.closest('input')) return;
-    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(); }
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.target.closest('button')) return; // let the focused button do its own job
+      e.preventDefault();
+      tap();
+    }
     else if (e.key === 'ArrowRight') go(idx + 1);
     else if (e.key === 'ArrowLeft') go(idx - 1);
   });
@@ -489,8 +498,15 @@
       }
     } catch { /* not permitted */ }
   }
+  let lastPeriod = timeMode();
   document.addEventListener('visibilitychange', () => {
     updateWakeLock();
+    // Morning/evening changed while in the background. Only on a real change,
+    // so a manual Pagi/Petang choice survives switching apps.
+    if (document.visibilityState === 'visible' && timeMode() !== lastPeriod) {
+      lastPeriod = timeMode();
+      if (settings.auto) setMode(lastPeriod);
+    }
     // New day while the app was in the background → fresh session
     if (document.visibilityState === 'visible') {
       const s = store.get('zk.sess.' + mode, null);
