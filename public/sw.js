@@ -1,4 +1,4 @@
-const VERSION = 'zikir-v6';
+const VERSION = 'zikir-v7';
 const SHELL = [
   './',
   'index.html',

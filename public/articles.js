@@ -1,6 +1,8 @@
 /*
  * Artikel — terjemahan / ringkasan Bahasa Melayu bersama teks sumber Arab.
  *  topic, pages : tajuk dan julat halaman, dipaparkan seperti ditulis penterjemah
+ *  author       : nama penulis asal dalam ejaan rumi
+ *  source       : maklumat buku asal dalam bahasa Arab
  *  ms, ar       : blok kandungan: h (tajuk), h4 (subtajuk), p, ul, lead, note
  * Penanda dalam teks Arab:
  *  {n}   : nombor ayat
@@ -14,6 +16,12 @@ window.ZIKIR_ARTICLES = [
     pages: '(hlm. 11–17)',
     arTitle: 'سورة العصر والتواصي بالحق وبالصبر',
     translator: 'Ihsan Hadhrami',
+    author: 'Dr. Salah al-Khalidi',
+    source: {
+      book: 'الخطة البراقة لذي النفس التواقة',
+      author: 'الدكتور صلاح الخالدي',
+      publisher: 'دار القلم، دمشق ـ الدار الشامية، بيروت'
+    },
     ms: [
       { lead: 'Inti pati: Umur ialah "perahan" yang mesti diperah sebaik-baiknya. Semua manusia rugi kecuali yang memiliki empat sifat: iman, amal soleh, berpesan dengan kebenaran dan berpesan dengan kesabaran.' },
       { h: '1. Kewajipan saling menasihati (hlm. 11)' },
@@ -73,8 +81,7 @@ window.ZIKIR_ARTICLES = [
         'Pemilik empat sifat ini beruntung. Selain mereka rugi umur, lalu rugi segala-galanya.',
         'Risalah ini ialah penerapan praktikal Surah al-‘Asr dan seruan untuk memiliki sifat-sifat tersebut.',
         'Marilah kita memerah umur, memanfaatkan setiap jam, memperbanyak saling berpesan dengan kebenaran dan kesabaran, serta menjadikannya syiar hidup.'
-      ] },
-      { note: 'Nota penterjemah: Semua halaman dapat dibaca dengan jelas. Ini ringkasan isi penting, bukan terjemahan penuh. Catatan tulisan tangan tidak dimasukkan. Al-‘asr bermaksud "masa" dan juga "perahan"; permainan makna ini menjadi teras hujah penulis, jadi elakkan menterjemahkannya sebagai "masa" sahaja.' }
+      ] }
     ],
     ar: [
       { h: 'سورة العصر والتواصي بالحق وبالصبر' },

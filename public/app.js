@@ -338,9 +338,12 @@
     body.lang = lang;
     body.dir = ar ? 'rtl' : 'ltr';
     body.innerHTML = ar
-      ? renderBlocks(article.ar, fmtArticleAr)
+      ? `${renderBlocks(article.ar, fmtArticleAr)}
+         <p class="art-source"><b>المصدر:</b> ${esc(article.source.book)}<br><b>تأليف:</b> ${esc(article.source.author)}<br><b>الناشر:</b> ${esc(article.source.publisher)}</p>`
       : `<h2>${esc(article.topic)}</h2><p class="art-pages">${esc(article.pages)}</p>
-         <p class="art-by">Penterjemah Bahasa Melayu: <b>${esc(article.translator)}</b></p>${renderBlocks(article.ms, esc)}`;
+         <p class="art-by">Penterjemah Bahasa Melayu: <b>${esc(article.translator)}</b><br>
+         Penulis asal: <b>${esc(article.author)}</b><br>
+         Sumber: <b lang="ar" dir="rtl">${esc(article.source.book)}</b></p>${renderBlocks(article.ms, esc)}`;
     $$('.art-langs button').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.lang === lang);
       b.setAttribute('aria-pressed', b.dataset.lang === lang);
